@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  app:
+    platform: 'linux/amd64'
+    tty: true
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile
+    volumes:
+      - .:/app
+      - /app/.venv
+    container_name: bbl-interview-app
+    ports:
+      - "${HOST_APP_PORT:-8001}:8000"
+    command: "uvicorn bbl_interview.server:app --host 0.0.0.0 --port 8000 --reload"
+    networks:
+      - bbl-interview-default
+
+  db:
+    image: postgres:15-alpine
+    container_name: bbl-interview-db
+    ports:
+      - "${HOST_DB_PORT:-54330}:5432"
+    volumes:
+      - .docker/db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    networks:
+      - bbl-interview-default
+
+networks:
+  bbl-interview-default:
+    driver: bridge
