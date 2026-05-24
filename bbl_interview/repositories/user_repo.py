@@ -13,7 +13,7 @@ class UserRepo:
         return user
         
     def create(self, data: Dict) -> User:
-        allow_fields = {"email"}
+        allow_fields = {"email", "password", "is_admin"}
         
         user = User(**{k: v for k, v in data.items() if k in  allow_fields})
         self.db.add(user)
